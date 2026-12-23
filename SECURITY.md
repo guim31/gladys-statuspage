@@ -30,6 +30,11 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration reads public status pages over HTTPS (`/api/v2/summary.json`),
+without any account, key or secret. It stores in `/data/statuspage-state.json`
+the addresses of the followed pages and the titles of their unresolved
+incidents, nothing else. It needs internet access, and no other network access.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+and the status pages and services the integration reads.
