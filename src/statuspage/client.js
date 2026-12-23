@@ -64,11 +64,18 @@ export async function httpRequest(url, { timeoutMs = 15_000 } = {}) {
     await response.body?.cancel();
     throw new Error('Response too large');
   }
-  const body = await response.text();
-  if (body.length > MAX_BODY_BYTES) {
-    throw new Error('Response too large');
+  // Read with a cap even without content-length: the sandbox has 256 MB.
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of response.body ?? []) {
+    size += chunk.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await response.body.cancel().catch(() => {});
+      throw new Error('Response too large');
+    }
+    chunks.push(chunk);
   }
-  return { status: response.status, body };
+  return { status: response.status, body: Buffer.concat(chunks).toString('utf8') };
 }
 
 export const INDICATORS = ['none', 'minor', 'major', 'critical', 'maintenance'];

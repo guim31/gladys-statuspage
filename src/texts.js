@@ -37,7 +37,7 @@ export const ERROR_TEXT = {
   },
   [ERROR_KINDS.RATE_LIMITED]: {
     en: 'too many requests, read again later',
-    fr: 'trop de requêtes, relue plus tard',
+    fr: 'trop de requêtes, nouvel essai plus tard',
     de: 'zu viele Anfragen, später erneut',
     es: 'demasiadas solicitudes, más tarde',
   },
@@ -171,6 +171,12 @@ export const ACTION_TEXT = {
     fr: "Cet appareil n'est pas un service ou un composant de l'intégration Statuspage.",
     de: 'Dieses Gerät ist kein Dienst und keine Komponente der Statuspage-Integration.',
     es: 'Este dispositivo no es un servicio ni un componente de la integración Statuspage.',
+  },
+  notRead: {
+    en: 'This page has not been read yet: add its device, or try again in a minute.',
+    fr: "Cette page n'a pas encore été lue : ajoutez son appareil, ou réessayez dans une minute.",
+    de: 'Diese Seite wurde noch nicht gelesen: Füge ihr Gerät hinzu oder versuche es in einer Minute erneut.',
+    es: 'Esta página aún no se ha leído: añada su dispositivo o vuelva a intentarlo en un minuto.',
   },
   componentGone: {
     en: 'This component is no longer on its status page.',

@@ -60,7 +60,7 @@ export const SCENE_ACTIONS = {
     }
     return {
       name: view.label,
-      level: view.level,
+      level: view.level ?? 0,
       status,
       incidents: view.incidents.length,
       incident_titles: listed(titles),
@@ -87,6 +87,9 @@ export const SCENE_ACTIONS = {
       throw new ActionFailure(ACTION_TEXT.unknownDevice);
     }
     const ok = views.filter((view) => view.read && !view.error);
+    if (ok.length === 0 && !views.some((view) => view.error)) {
+      throw new ActionFailure(ACTION_TEXT.notRead);
+    }
     const failed = views.filter((view) => view.error);
     const affected = ok.filter((view) => view.level > 0 || view.incidents.length > 0);
     const titles = titlesOf(ok);

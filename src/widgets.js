@@ -84,7 +84,7 @@ const rank = (view) => {
   if (view.error) {
     return 1.5;
   }
-  if (!view.read) {
+  if (!view.read || view.level === null) {
     return -1;
   }
   return view.level + (view.maintenance ? 0.5 : 0);
@@ -99,10 +99,10 @@ function viewRow(view, language) {
       color: WIDGET_COLORS.NEUTRAL,
     };
   }
-  if (!view.read) {
+  if (!view.read || view.level === null) {
     return {
       label: fit(view.label, 40),
-      value: pick(TEXT.waiting, language),
+      value: fit(pick(view.read ? view.statusText : TEXT.waiting, language), 40),
       icon: 'circle',
       color: WIDGET_COLORS.NEUTRAL,
     };
@@ -239,7 +239,8 @@ async function action(hub, { actionKey, settings }) {
     throw new Error(`Unknown action ${actionKey}`);
   }
   const keys = selectViews(hub, settings).map((view) => view.key);
-  await hub.refreshIfStale([...new Set(keys)]);
+  // The button reads again, however recent the last read.
+  await hub.refreshIfStale([...new Set(keys)], 0);
   const failed = selectViews(hub, settings).filter((view) => view.error);
   if (failed.length > 0) {
     throw new ActionFailure(

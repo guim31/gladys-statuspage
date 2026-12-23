@@ -555,3 +555,58 @@ test('the internal timer reads the pages, without any poll from Gladys', async (
   assert.ok(world.pages.reads('github') > reads);
   assert.equal(state(world, ids, FEATURE_KEYS.LEVEL), 3);
 });
+
+test('an incident event refused by Gladys is sent again at the next read', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  await follow(world, 'github');
+  world.pages.page('github').incidents.push(incident('iii999jjj000', 'Webhooks delayed'));
+  const refused = t.mock.method(world.gladys, 'publishSceneEvent', async () => {
+    throw new Error('HTTP 503');
+  });
+  await step(world);
+  assert.equal(refused.mock.callCount(), 1);
+  refused.mock.restore();
+  await step(world);
+  assert.deepEqual(
+    events(world, TRIGGERS.STARTED).map((e) => e.data.title),
+    ['Webhooks delayed'],
+  );
+  await step(world);
+  assert.equal(events(world, TRIGGERS.STARTED).length, 1, 'then once only');
+});
+
+test('a scene action on a device whose page is not read says so in four languages', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  // GitHub is a known service, but no device of it is added: its page is not followed.
+  const ack = await world.fake.sceneAction('get_service_status', {
+    device: serviceOf(world, 'github').device,
+  });
+  assert.equal(ack.success, false);
+  assert.match(ack.error.fr, /pas encore été lue/);
+  assert.ok(ack.error.de && ack.error.es);
+});
+
+test('an indicator the integration does not know publishes no level', async (t) => {
+  const pages = new FakeStatuspage();
+  pages.page('github').status = { indicator: 'catastrophic', description: '?' };
+  const world = await createWorld({ pages });
+  t.after(() => world.app.stop());
+  await follow(world, 'github');
+  const ids = serviceOf(world, 'github');
+  assert.equal(state(world, ids, FEATURE_KEYS.LEVEL), undefined);
+  assert.equal(state(world, ids, FEATURE_KEYS.STATUS), 'Unknown');
+  const row = (await widget(world)).components.find((c) => c.type === 'status').items[0];
+  assert.deepEqual([row.value, row.color], ['Unknown', 'neutral']);
+});
+
+test('the Refresh button reads the pages again, however recent the last read', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  await follow(world, 'github');
+  const reads = world.pages.reads('github');
+  await world.fake.widgetAction(WIDGET_KEY, 'refresh', {}, { settings: {} });
+  await world.fake.widgetAction(WIDGET_KEY, 'refresh', {}, { settings: {} });
+  assert.equal(world.pages.reads('github'), reads + 2);
+});

@@ -191,7 +191,8 @@ export class StatuspageHub {
    * @returns {Map<string, string>} url by page key
    */
   followed() {
-    const pages = new Map(this.config.pages.map((page) => [page.key, page.url]));
+    // The same address as urlOf: the catalog first.
+    const pages = new Map(this.config.pages.map((page) => [page.key, this.urlOf(page.key)]));
     for (const { id } of this.createdDevices()) {
       const url = this.urlOf(id.key);
       if (url && !pages.has(id.key)) {
@@ -216,11 +217,11 @@ export class StatuspageHub {
   }
 
   /** Read the pages older than `freshMs` (scene actions, the widget button). */
-  async refreshIfStale(keys) {
+  async refreshIfStale(keys, maxAgeMs = this.timings.freshMs) {
     const followed = this.followed();
     await this.readPages(
       (keys ?? [...followed.keys()]).filter((key) => followed.has(key)),
-      this.timings.freshMs,
+      maxAgeMs,
     );
     await this.afterChanges();
   }
@@ -305,19 +306,27 @@ export class StatuspageHub {
     this.problems.recover(`page:${key}`, `${hostOf(url)} answers again`);
     logger.debug(`${hostOf(url)}: ${summary.indicator}, ${summary.incidents.length} incident(s)`);
     this.pages.set(key, { key, url, summary, error: null, readAt: now });
-    const events = this.transition(key, url, summary, now);
+    const { events, commit } = this.transition(key, url, summary, now);
+    let delivered = true;
     for (const [trigger, data] of events) {
       try {
         await this.gladys.publishSceneEvent(trigger, data);
       } catch (err) {
+        delivered = false;
         logger.warn(`Scene event ${trigger} refused: ${err.message}`);
       }
+    }
+    // Saved only once Gladys took every event: a refused one is found and
+    // sent again at the next read (the ones taken with it too, rarely).
+    if (delivered) {
+      commit();
     }
   }
 
   /**
-   * Compare the unresolved incidents of a page with the saved ones; save
-   * them and return the scene events.
+   * Compare the unresolved incidents of a page with the saved ones: the
+   * scene events, and `commit` to save the new incidents once they are sent.
+   * @returns {{ events: Array<[string, object]>, commit: () => void }}
    * @returns {Array<[string, object]>}
    */
   transition(key, url, summary, now) {
@@ -369,16 +378,18 @@ export class StatuspageHub {
     }
     // Written only when something changed (or hourly for the time of the
     // last read): no wear of the SD card at every read.
-    if (
-      fresh ||
-      saved.url !== url ||
-      JSON.stringify(next) !== JSON.stringify(known) ||
-      now - seenAt >= this.timings.seenEveryMs
-    ) {
-      this.saved.pages[key] = { url, seenAt: now, incidents: next };
-      this.store.save(this.saved);
-    }
-    return events;
+    const commit = () => {
+      if (
+        fresh ||
+        saved.url !== url ||
+        JSON.stringify(next) !== JSON.stringify(known) ||
+        now - seenAt >= this.timings.seenEveryMs
+      ) {
+        this.saved.pages[key] = { url, seenAt: now, incidents: next };
+        this.store.save(this.saved);
+      }
+    };
+    return { events, commit };
   }
 
   // --- Views (widget, scene actions, events) -------------------------------------
@@ -739,6 +750,9 @@ export class StatuspageHub {
     }
     if (view.missing) {
       throw new ActionFailure(ACTION_TEXT.componentGone);
+    }
+    if (!view.read) {
+      throw new ActionFailure(ACTION_TEXT.notRead);
     }
     return view;
   }

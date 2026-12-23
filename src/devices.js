@@ -207,7 +207,8 @@ export function buildComponentDevice(gladys, page, component, language = 'en') {
 export function pageState(summary, now) {
   const indicator = summary.indicator;
   return {
-    level: INDICATOR_LEVEL[indicator] ?? 0,
+    // An indicator this code does not know: no level rather than "no risk".
+    level: INDICATOR_LEVEL[indicator] ?? null,
     statusText: INDICATOR_TEXT[indicator] ?? INDICATOR_TEXT.unknown,
     incidents: summary.incidents,
     maintenance:
@@ -221,7 +222,7 @@ export function componentState(summary, component, now) {
     incident.componentIds.includes(component.id),
   );
   return {
-    level: COMPONENT_LEVEL[component.status] ?? 0,
+    level: COMPONENT_LEVEL[component.status] ?? null,
     statusText: COMPONENT_TEXT[component.status] ?? COMPONENT_TEXT.unknown,
     incidents,
     maintenance:
@@ -243,7 +244,7 @@ export function serviceValues(gladys, key, view, language) {
   const ids = serviceIds(gladys, key);
   const newest = view.incidents[0];
   return [
-    state(ids.feature(FEATURE_KEYS.LEVEL), view.level),
+    ...(view.level === null ? [] : [state(ids.feature(FEATURE_KEYS.LEVEL), view.level)]),
     textState(ids.feature(FEATURE_KEYS.STATUS), pick(view.statusText, language)),
     state(ids.feature(FEATURE_KEYS.INCIDENTS), Math.min(view.incidents.length, MAX_COUNT)),
     textState(
@@ -258,7 +259,7 @@ export function serviceValues(gladys, key, view, language) {
 export function componentValues(gladys, key, componentId, view, language) {
   const ids = componentIds(gladys, key, componentId);
   return [
-    state(ids.feature(FEATURE_KEYS.LEVEL), view.level),
+    ...(view.level === null ? [] : [state(ids.feature(FEATURE_KEYS.LEVEL), view.level)]),
     textState(ids.feature(FEATURE_KEYS.STATUS), pick(view.statusText, language)),
     state(ids.feature(FEATURE_KEYS.MAINTENANCE), view.maintenance ? 1 : 0),
   ];
