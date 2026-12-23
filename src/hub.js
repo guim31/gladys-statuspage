@@ -327,7 +327,6 @@ export class StatuspageHub {
    * Compare the unresolved incidents of a page with the saved ones: the
    * scene events, and `commit` to save the new incidents once they are sent.
    * @returns {{ events: Array<[string, object]>, commit: () => void }}
-   * @returns {Array<[string, object]>}
    */
   transition(key, url, summary, now) {
     const saved = this.saved.pages[key];

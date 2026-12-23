@@ -60,7 +60,8 @@ export const SCENE_ACTIONS = {
     }
     return {
       name: view.label,
-      level: view.level ?? 0,
+      // -1: an indicator this code does not know (not "no risk").
+      level: view.level ?? -1,
       status,
       incidents: view.incidents.length,
       incident_titles: listed(titles),
