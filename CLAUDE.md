@@ -31,16 +31,21 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+index.js                          SDK wiring only: src/app.js registers the handlers before connect()
+src/app.js                        every SDK handler -> the hub (also used by the tests)
+src/hub.js                        reading timer, followed pages, states, incidents -> scene events, views
+src/devices.js                    service and component devices: features, names, values
+src/catalog.js                    the known services proposed in Discovery (key = key of the address)
+src/statuspage/client.js          Statuspage API v2 (fetch), errors by kind, normalization
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
-src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
+src/widgets.js                    dashboard widget `statuspage` (manifest `widgets`)
+src/texts.js                      status, error, state and sentence texts (4 languages), ActionFailure
+src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization, page keys
+src/store.js, src/problems.js     /data/statuspage-state.json; one log line per repeated failure
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (en and fr mandatory)
 test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+                                  and helpers/fakeStatuspage.js (real answers in test/fixtures/statuspage)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -58,7 +63,7 @@ test/                             node --test, against the SDK's fake Gladys (in
   one, `0`/`0` for a feature without a range (text, image...). A missing one
   can pass the publication on a core that does not check it, then fail when
   the user clicks "Add" (HTTP 422 `t_device_feature.min cannot be null`). The
-  SDK's fake Gladys refuses it on publication, and `test/devices.test.js`
+  SDK's fake Gladys refuses it on publication, and `test/gladys-rules.test.js`
   checks them.
 - **The container rootfs is read-only.** Write only under `/data`, the one
   writable volume. Never log tokens, passwords or API keys.
@@ -78,8 +83,10 @@ test/                             node --test, against the SDK's fake Gladys (in
   `type: "provider"`: 5.1.0). `test/manifest.test.js` ties the manifest to the
   code (defaults, action, scene and widget handlers): change both sides
   together.
-- **User-facing text** is bilingual (English and French): action messages,
-  manifest texts, and `docs/en.md` / `docs/fr.md`, kept in sync.
+- **User-facing text** exists in English, French, German and Spanish: action
+  messages, widget content, feature names, scene outputs, manifest texts, and
+  `docs/en.md`, `docs/fr.md`, `docs/de.md`, `docs/es.md`, kept in sync
+  (`test/i18n.test.js` checks the languages and the doc sections).
 - **Style.** Prettier formats, ESLint catches mistakes. Comments explain why,
   in English. Tests never touch the network.
 
@@ -259,3 +266,28 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Intégration Statuspage (23/12/2026)
+
+- **API** : `GET <page>/api/v2/summary.json`, publique, sans clé ni quota documenté. Une requête par page suivie et
+  par intervalle (5 min au plus souvent), User-Agent explicite. Les pages incident.io (OpenAI, Docker, Notion,
+  Tailscale, Linear, Supabase…) servent le même format, avec des différences : identifiants ULID en majuscules
+  (mis en minuscules), **listes absentes** quand elles sont vides (`incidents`, `scheduled_maintenances`), pas de
+  `started_at` (repli sur `created_at`), pas de `components` dans les incidents, pas de `shortlink` (lien construit
+  `<page>/incidents/<id>`).
+- **Clé d'une page = clé de son adresse** (`pageKeyOf` : hôte sans `www.`, chemin, `[^a-z0-9]` → `-`), pas l'`id`
+  de l'API : Docker et OpenAI ont changé d'hébergeur (donc d'id) en gardant leur adresse. Ne jamais changer l'adresse
+  d'un service du catalogue sans garder sa clé. Composant : `<clé>_<id du composant>`.
+- **Pages suivies** = adresses de la configuration + pages des appareils ajoutés. Le catalogue est proposé en
+  Découverte sans lecture ; un composant n'apparaît qu'une fois sa page lue. L'adresse de chaque page lue est gardée
+  dans `/data` : un appareil reste lu si son adresse quitte la configuration.
+- **Incidents** : la liste `incidents` du résumé ne contient que les non résolus. Début = id nouveau, fin = id
+  disparu. Première lecture d'une page, ou page non lue depuis 24 h : enregistrement sans événement. `seenAt` n'est
+  réécrit qu'une fois par heure (usure de la carte SD).
+- `status.indicator` vaut `none|minor|major|critical`, parfois `maintenance` ; un incident peut être ouvert avec
+  l'indicateur à `none` (Nabu Casa, incident en « monitoring »). Le niveau d'alerte est en `risk/integer` 0-3 :
+  le front l'affiche « Pas de risque / Faible / Moyen / Élevé ».
+- Maintenance en cours : statut `in_progress` ou `verifying` (`scheduled` = à venir). Composants de Cloudflare
+  `under_maintenance` en permanence (centres de données redirigés) : compter les maintenances, pas ces composants.
+- Les échecs d'actions (test, scènes, bouton du widget) **lèvent** `ActionFailure` (objet des quatre langues) :
+  Gladys les affiche en rouge.

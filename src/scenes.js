@@ -33,6 +33,13 @@ export const listed = (items) => {
     : shown.join(', ');
 };
 
+// An incident can be open while the page says "operational" (an incident in
+// monitoring at Nabu Casa): then the incidents say why the service is listed.
+const affectedBy = (view, language) =>
+  view.level > 0
+    ? pick(view.statusText, language)
+    : STATUS_TEXT[language].incidents(view.incidents.length);
+
 const titlesOf = (views) => [
   ...new Set(views.flatMap((view) => (view.incidents ?? []).map((incident) => incident.title))),
 ];
@@ -88,7 +95,7 @@ export const SCENE_ACTIONS = {
     if (affected.length > 0) {
       sentence.push(
         text.affected(
-          listed(affected.map((view) => `${view.label} (${pick(view.statusText, language)})`)),
+          listed(affected.map((view) => `${view.label} (${affectedBy(view, language)})`)),
         ),
       );
     } else if (ok.length > 0) {

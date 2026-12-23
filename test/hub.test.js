@@ -431,6 +431,14 @@ test('scene action: the summary of the services', async (t) => {
     sentence:
       'Affected: Notion (Minor outage). Incidents in progress: Confluence imports into Notion not working.',
   });
+  await follow(world, 'nabucasa');
+  const nabucasa = await world.fake.sceneAction('get_summary', {
+    devices: [serviceOf(world, 'nabucasa').device],
+  });
+  assert.equal(
+    nabucasa.data.outputs.sentence,
+    'Affected: Nabu Casa (1 incident(s) in progress). Incidents in progress: Remote access (na-3).',
+  );
   const github = await world.fake.sceneAction('get_summary', {
     devices: [serviceOf(world, 'github').device],
   });

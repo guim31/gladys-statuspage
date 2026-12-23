@@ -522,6 +522,7 @@ export class StatuspageHub {
       }
     }
     await this.afterChanges();
+    this.gladys.requestWidgetRefresh(WIDGET_KEY);
   }
 
   /** Gladys asks for a refresh (onPoll, only if it polls anyway). */
