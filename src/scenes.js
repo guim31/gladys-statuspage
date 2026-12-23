@@ -1,41 +1,120 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
+// Scene action handlers (manifest `scene_actions`, Gladys 5.1+).
 //
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
+// "Is GitHub in trouble?" is already a scene condition on the alert level of
+// the device. The actions are about what a condition cannot do: put the state
+// of a service in a message ("GitHub: Minor outage. Incidents in progress:
+// Actions delayed."), and sum up every followed service, or a few, for a
+// morning message or a vocal answer. Both read the pages again when the last
+// read is older than a minute.
 //
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// What fails is thrown (shown in red), with the object of the four languages
+// (ActionFailure): a device that is not ours, a page that does not answer.
 // -----------------------------------------------------------------------------
 
-import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import {
+  ACTION_TEXT,
+  ActionFailure,
+  ERROR_TEXT,
+  SENTENCE_TEXT,
+  STATUS_TEXT,
+  everyLanguage,
+  labelled,
+  pick,
+} from './texts.js';
 
-const logger = createLogger({ name: 'scenes' });
+// Names or titles listed in a text output, at most (the rest is counted).
+export const MAX_LISTED = 10;
+
+export const listed = (items) => {
+  const shown = items.slice(0, MAX_LISTED);
+  return items.length > shown.length
+    ? `${shown.join(', ')}, +${items.length - shown.length}`
+    : shown.join(', ');
+};
+
+const titlesOf = (views) => [
+  ...new Set(views.flatMap((view) => (view.incidents ?? []).map((incident) => incident.title))),
+];
 
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async get_service_status(hub, { fields = {} }) {
+    const view = await hub.actionView(fields.device);
+    const language = hub.config.language;
+    const text = SENTENCE_TEXT[language];
+    const status = pick(view.statusText, language);
+    const titles = titlesOf([view]);
+    const sentence = [`${labelled(view.label, status, language)}.`];
+    if (titles.length > 0) {
+      sentence.push(text.incidents(listed(titles)));
+    }
+    if (view.maintenance && view.level === 0) {
+      sentence.push(text.maintenance);
+    }
+    return {
+      name: view.label,
+      level: view.level,
+      status,
+      incidents: view.incidents.length,
+      incident_titles: listed(titles),
+      maintenance: view.maintenance,
+      sentence: sentence.join(' '),
+    };
+  },
+
+  async get_summary(hub, { fields = {} }) {
+    const language = hub.config.language;
+    const chosen = [fields.devices ?? []].flat().filter((id) => typeof id === 'string' && id);
+    const keys = chosen.length > 0 ? null : [...hub.followed().keys()];
+    if (chosen.length === 0 && keys.length === 0) {
+      throw new ActionFailure(everyLanguage((l) => STATUS_TEXT[l].noPage));
+    }
+    await hub.refreshIfStale(
+      keys ?? chosen.map((id) => hub.find(id)?.key).filter((key) => typeof key === 'string'),
+    );
+    const views =
+      chosen.length > 0
+        ? [...new Set(chosen)].map((id) => hub.find(id)).filter(Boolean)
+        : hub.services();
+    if (views.length === 0) {
+      throw new ActionFailure(ACTION_TEXT.unknownDevice);
+    }
+    const ok = views.filter((view) => view.read && !view.error);
+    const failed = views.filter((view) => view.error);
+    const affected = ok.filter((view) => view.level > 0 || view.incidents.length > 0);
+    const titles = titlesOf(ok);
+    const text = SENTENCE_TEXT[language];
+    const sentence = [];
+    if (affected.length > 0) {
+      sentence.push(
+        text.affected(
+          listed(affected.map((view) => `${view.label} (${pick(view.statusText, language)})`)),
+        ),
+      );
+    } else if (ok.length > 0) {
+      sentence.push(text.allOk);
+    }
+    if (titles.length > 0) {
+      sentence.push(text.incidents(listed(titles)));
+    }
+    if (failed.length > 0) {
+      sentence.push(
+        STATUS_TEXT[language].failed(
+          listed(
+            failed.map((view) =>
+              labelled(view.label, pick(ERROR_TEXT[view.error.kind], language), language),
+            ),
+          ),
+        ),
+      );
+    }
+    return {
+      affected: affected.length,
+      affected_names: listed(affected.map((view) => view.label)),
+      incidents: ok.reduce((sum, view) => sum + view.incidents.length, 0),
+      incident_titles: listed(titles),
+      maintenances: ok.filter((view) => view.maintenance).length,
+      sentence: sentence.join(' '),
+    };
   },
 };

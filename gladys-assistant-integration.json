@@ -1,177 +1,674 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Statuspage",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "The state of online services (GitHub, Cloudflare, Discord…): incidents, maintenance, scenes.",
+    "fr": "L'état des services en ligne (GitHub, Cloudflare, Discord…) : incidents, maintenances, scènes.",
+    "de": "Der Zustand von Onlinediensten (GitHub, Cloudflare, Discord…): Vorfälle, Wartungen, Szenen.",
+    "es": "El estado de servicios en línea (GitHub, Cloudflare, Discord…): incidentes, mantenimientos, escenas."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/guim31/gladys-statuspage:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-statuspage/main/cover.png",
+  "categories": ["services", "network"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Status pages",
+        "fr": "Pages de statut",
+        "de": "Statusseiten",
+        "es": "Páginas de estado"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The known services (GitHub, Cloudflare, Discord, OpenAI, Nabu Casa…) are already in the Discover tab: add the ones to follow. Below, add any other page made with Atlassian Statuspage, and components to follow on their own.",
+        "fr": "Les services connus (GitHub, Cloudflare, Discord, OpenAI, Nabu Casa…) sont déjà dans l'onglet Découverte : ajoutez ceux à suivre. Ci-dessous, ajoutez toute autre page faite avec Atlassian Statuspage, et des composants à suivre à part.",
+        "de": "Die bekannten Dienste (GitHub, Cloudflare, Discord, OpenAI, Nabu Casa…) stehen schon im Tab „Entdecken“: Füge die zu verfolgenden hinzu. Unten kannst du weitere mit Atlassian Statuspage erstellte Seiten und einzeln zu verfolgende Komponenten angeben.",
+        "es": "Los servicios conocidos (GitHub, Cloudflare, Discord, OpenAI, Nabu Casa…) ya están en la pestaña Descubrir: añada los que desea seguir. Abajo, añada cualquier otra página hecha con Atlassian Statuspage, y componentes que seguir por separado."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/guim31/gladys-statuspage/blob/main/docs/en.md",
+          "label": {
+            "en": "Setup guide",
+            "fr": "Guide d'installation",
+            "de": "Einrichtungsanleitung",
+            "es": "Guía de instalación"
+          }
+        },
+        {
+          "url": "https://developer.statuspage.io/#tag/Public-API",
+          "label": {
+            "en": "Statuspage public API",
+            "fr": "API publique de Statuspage",
+            "de": "Öffentliche Statuspage-API",
+            "es": "API pública de Statuspage"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "pages",
+      "type": "string",
+      "label": {
+        "en": "Other status pages (optional)",
+        "fr": "Autres pages de statut (facultatif)",
+        "de": "Weitere Statusseiten (optional)",
+        "es": "Otras páginas de estado (opcional)"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Addresses of pages made with Statuspage, separated by commas. Each one is checked, then proposed in the Discover tab.",
+        "fr": "Adresses de pages faites avec Statuspage, séparées par des virgules. Chacune est vérifiée, puis proposée dans l'onglet Découverte.",
+        "de": "Adressen von mit Statuspage erstellten Seiten, durch Kommas getrennt. Jede wird geprüft und dann im Tab „Entdecken“ angeboten.",
+        "es": "Direcciones de páginas hechas con Statuspage, separadas por comas. Cada una se comprueba y luego se propone en la pestaña Descubrir."
+      },
+      "placeholder": {
+        "en": "e.g. https://status.example.com",
+        "fr": "ex. https://status.example.com",
+        "de": "z. B. https://status.example.com",
+        "es": "p. ej. https://status.example.com"
+      },
+      "required": false
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "components",
+      "type": "string",
+      "label": {
+        "en": "Components to follow (optional)",
+        "fr": "Composants à suivre (facultatif)",
+        "de": "Zu verfolgende Komponenten (optional)",
+        "es": "Componentes que seguir (opcional)"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Component names as on the status page, separated by commas: each one found on a followed page is proposed as a device of its own.",
+        "fr": "Noms de composants comme sur la page de statut, séparés par des virgules : chacun trouvé sur une page suivie est proposé comme un appareil à part.",
+        "de": "Komponentennamen wie auf der Statusseite, durch Kommas getrennt: Jede auf einer verfolgten Seite gefundene wird als eigenes Gerät angeboten.",
+        "es": "Nombres de componentes como en la página de estado, separados por comas: cada uno encontrado en una página seguida se propone como un dispositivo propio."
+      },
+      "placeholder": {
+        "en": "e.g. Actions, Git Operations",
+        "fr": "ex. Actions, Git Operations",
+        "de": "z. B. Actions, Git Operations",
+        "es": "p. ej. Actions, Git Operations"
+      },
+      "required": false
     },
     {
-      "key": "unit",
+      "key": "options",
+      "type": "section",
+      "label": {
+        "en": "Options",
+        "fr": "Options",
+        "de": "Optionen",
+        "es": "Opciones"
+      }
+    },
+    {
+      "key": "poll_interval",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "label": {
+        "en": "Refresh interval",
+        "fr": "Intervalle de rafraîchissement",
+        "de": "Aktualisierungsintervall",
+        "es": "Intervalo de actualización"
+      },
+      "description": {
+        "en": "How often each followed page is read (one request per page). A status page changes when its team writes an update.",
+        "fr": "À quelle fréquence chaque page suivie est lue (une requête par page). Une page de statut change quand son équipe publie une mise à jour.",
+        "de": "Wie oft jede verfolgte Seite gelesen wird (eine Anfrage pro Seite). Eine Statusseite ändert sich, wenn ihr Team ein Update schreibt.",
+        "es": "Con qué frecuencia se lee cada página seguida (una petición por página). Una página de estado cambia cuando su equipo publica una actualización."
+      },
       "required": false,
-      "default": "celsius",
+      "default": "300",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "300",
+          "label": {
+            "en": "5 minutes",
+            "fr": "5 minutes",
+            "de": "5 Minuten",
+            "es": "5 minutos"
+          }
+        },
+        {
+          "value": "600",
+          "label": {
+            "en": "10 minutes",
+            "fr": "10 minutes",
+            "de": "10 Minuten",
+            "es": "10 minutos"
+          }
+        },
+        {
+          "value": "900",
+          "label": {
+            "en": "15 minutes",
+            "fr": "15 minutes",
+            "de": "15 Minuten",
+            "es": "15 minutos"
+          }
+        },
+        {
+          "value": "1800",
+          "label": {
+            "en": "30 minutes",
+            "fr": "30 minutes",
+            "de": "30 Minuten",
+            "es": "30 minutos"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the names",
+        "fr": "Langue des noms",
+        "de": "Sprache der Namen",
+        "es": "Idioma de los nombres"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Language of the feature names (set when a device is added), of the states and of the scene results.",
+        "fr": "Langue des noms des fonctionnalités (fixés à l'ajout d'un appareil), des états et des résultats de scène.",
+        "de": "Sprache der Funktionsnamen (beim Anlegen eines Geräts festgelegt), der Zustände und der Szenen-Ergebnisse.",
+        "es": "Idioma de los nombres de las funciones (fijados al añadir un dispositivo), de los estados y de los resultados de escena."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the pages",
+        "fr": "Tester les pages",
+        "de": "Seiten testen",
+        "es": "Probar las páginas"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "incident_started",
+      "label": {
+        "en": "An incident starts",
+        "fr": "Un incident commence",
+        "de": "Ein Vorfall beginnt",
+        "es": "Empieza un incidente"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A followed service declares a new incident on its status page, with its title.",
+        "fr": "Un service suivi déclare un nouvel incident sur sa page de statut, avec son titre.",
+        "de": "Ein verfolgter Dienst meldet einen neuen Vorfall auf seiner Statusseite, mit dem Titel.",
+        "es": "Un servicio seguido declara un nuevo incidente en su página de estado, con su título."
       },
       "fields": [
         {
           "key": "device",
-          "type": "select",
+          "type": "multi_select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Services (empty: any)",
+            "fr": "Services (vide : tous)",
+            "de": "Dienste (leer: alle)",
+            "es": "Servicios (vacío: todos)"
+          }
         },
         {
-          "key": "target",
+          "key": "impact",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Impact (empty: any)",
+            "fr": "Impact (vide : tous)",
+            "de": "Auswirkung (leer: alle)",
+            "es": "Impacto (vacío: todos)"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "none",
+              "label": {
+                "en": "No impact",
+                "fr": "Sans impact",
+                "de": "Keine Auswirkung",
+                "es": "Sin impacto"
+              }
+            },
+            {
+              "value": "minor",
+              "label": {
+                "en": "Minor",
+                "fr": "Mineur",
+                "de": "Gering",
+                "es": "Menor"
+              }
+            },
+            {
+              "value": "major",
+              "label": {
+                "en": "Major",
+                "fr": "Majeur",
+                "de": "Erheblich",
+                "es": "Grave"
+              }
+            },
+            {
+              "value": "critical",
+              "label": {
+                "en": "Critical",
+                "fr": "Critique",
+                "de": "Kritisch",
+                "es": "Crítico"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "service",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Dienst",
+            "es": "Servicio"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Incident title",
+            "fr": "Titre de l'incident",
+            "de": "Titel des Vorfalls",
+            "es": "Título del incidente"
+          }
+        },
+        {
+          "key": "severity",
+          "type": "string",
+          "label": {
+            "en": "Impact",
+            "fr": "Impact",
+            "de": "Auswirkung",
+            "es": "Impacto"
+          }
+        },
+        {
+          "key": "url",
+          "type": "string",
+          "label": {
+            "en": "Link to the incident",
+            "fr": "Lien vers l'incident",
+            "de": "Link zum Vorfall",
+            "es": "Enlace al incidente"
+          }
+        }
+      ]
+    },
+    {
+      "key": "incident_resolved",
+      "label": {
+        "en": "An incident ends",
+        "fr": "Un incident se termine",
+        "de": "Ein Vorfall endet",
+        "es": "Termina un incidente"
+      },
+      "description": {
+        "en": "An incident of a followed service is resolved, with its title and how long it lasted.",
+        "fr": "Un incident d'un service suivi est résolu, avec son titre et sa durée.",
+        "de": "Ein Vorfall eines verfolgten Dienstes ist behoben, mit Titel und Dauer.",
+        "es": "Un incidente de un servicio seguido se resuelve, con su título y su duración."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "multi_select",
+          "source": "devices",
+          "label": {
+            "en": "Services (empty: any)",
+            "fr": "Services (vide : tous)",
+            "de": "Dienste (leer: alle)",
+            "es": "Servicios (vacío: todos)"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "service",
+          "type": "string",
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Dienst",
+            "es": "Servicio"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Incident title",
+            "fr": "Titre de l'incident",
+            "de": "Titel des Vorfalls",
+            "es": "Título del incidente"
+          }
+        },
+        {
+          "key": "duration_minutes",
+          "type": "number",
+          "label": {
+            "en": "Duration (minutes)",
+            "fr": "Durée (minutes)",
+            "de": "Dauer (Minuten)",
+            "es": "Duración (minutos)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "get_service_status",
+      "label": {
+        "en": "State of a service",
+        "fr": "État d'un service",
+        "de": "Zustand eines Dienstes",
+        "es": "Estado de un servicio"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Reads the state of a service or a component for the next actions: alert level, incidents in progress, maintenance, and a ready-made sentence.",
+        "fr": "Lit l'état d'un service ou d'un composant pour les actions suivantes : niveau d'alerte, incidents en cours, maintenance, et une phrase toute prête.",
+        "de": "Liest den Zustand eines Dienstes oder einer Komponente für die nächsten Aktionen: Warnstufe, laufende Vorfälle, Wartung und einen fertigen Satz.",
+        "es": "Lee el estado de un servicio o de un componente para las siguientes acciones: nivel de alerta, incidentes en curso, mantenimiento y una frase lista."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Service or component",
+            "fr": "Service ou composant",
+            "de": "Dienst oder Komponente",
+            "es": "Servicio o componente"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Name",
+            "fr": "Nom",
+            "de": "Name",
+            "es": "Nombre"
+          }
+        },
+        {
+          "key": "level",
+          "type": "number",
+          "label": {
+            "en": "Alert level (0 to 3)",
+            "fr": "Niveau d'alerte (0 à 3)",
+            "de": "Warnstufe (0 bis 3)",
+            "es": "Nivel de alerta (0 a 3)"
+          }
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "Status",
+            "fr": "État",
+            "de": "Status",
+            "es": "Estado"
+          }
+        },
+        {
+          "key": "incidents",
+          "type": "number",
+          "label": {
+            "en": "Incidents in progress",
+            "fr": "Incidents en cours",
+            "de": "Laufende Vorfälle",
+            "es": "Incidentes en curso"
+          }
+        },
+        {
+          "key": "incident_titles",
+          "type": "string",
+          "label": {
+            "en": "Titles of the incidents",
+            "fr": "Titres des incidents",
+            "de": "Titel der Vorfälle",
+            "es": "Títulos de los incidentes"
+          }
+        },
+        {
+          "key": "maintenance",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Maintenance in progress",
+            "fr": "Maintenance en cours",
+            "de": "Laufende Wartung",
+            "es": "Mantenimiento en curso"
+          }
+        },
+        {
+          "key": "sentence",
+          "type": "string",
+          "label": {
+            "en": "Sentence",
+            "fr": "Phrase",
+            "de": "Satz",
+            "es": "Frase"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_summary",
+      "label": {
+        "en": "Summary of the services",
+        "fr": "Résumé des services",
+        "de": "Übersicht der Dienste",
+        "es": "Resumen de los servicios"
+      },
+      "description": {
+        "en": "Sums up the followed services, or the ones chosen: how many are affected, which ones, the incidents in progress, for a message.",
+        "fr": "Résume les services suivis, ou ceux choisis : combien sont touchés, lesquels, les incidents en cours, pour un message.",
+        "de": "Fasst die verfolgten oder gewählten Dienste zusammen: wie viele betroffen sind, welche, die laufenden Vorfälle, für eine Nachricht.",
+        "es": "Resume los servicios seguidos, o los elegidos: cuántos están afectados, cuáles, los incidentes en curso, para un mensaje."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "devices",
+          "type": "multi_select",
+          "source": "devices",
+          "label": {
+            "en": "Services (empty: all)",
+            "fr": "Services (vide : tous)",
+            "de": "Dienste (leer: alle)",
+            "es": "Servicios (vacío: todos)"
+          },
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "affected",
+          "type": "number",
+          "label": {
+            "en": "Services affected",
+            "fr": "Services touchés",
+            "de": "Betroffene Dienste",
+            "es": "Servicios afectados"
+          }
+        },
+        {
+          "key": "affected_names",
+          "type": "string",
+          "label": {
+            "en": "Names of the services affected",
+            "fr": "Noms des services touchés",
+            "de": "Namen der betroffenen Dienste",
+            "es": "Nombres de los servicios afectados"
+          }
+        },
+        {
+          "key": "incidents",
+          "type": "number",
+          "label": {
+            "en": "Incidents in progress",
+            "fr": "Incidents en cours",
+            "de": "Laufende Vorfälle",
+            "es": "Incidentes en curso"
+          }
+        },
+        {
+          "key": "incident_titles",
+          "type": "string",
+          "label": {
+            "en": "Titles of the incidents",
+            "fr": "Titres des incidents",
+            "de": "Titel der Vorfälle",
+            "es": "Títulos de los incidentes"
+          }
+        },
+        {
+          "key": "maintenances",
+          "type": "number",
+          "label": {
+            "en": "Maintenances in progress",
+            "fr": "Maintenances en cours",
+            "de": "Laufende Wartungen",
+            "es": "Mantenimientos en curso"
+          }
+        },
+        {
+          "key": "sentence",
+          "type": "string",
+          "label": {
+            "en": "Sentence",
+            "fr": "Phrase",
+            "de": "Satz",
+            "es": "Frase"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
+      "key": "statuspage",
+      "label": {
+        "en": "Online services",
+        "fr": "Services en ligne",
+        "de": "Onlinedienste",
+        "es": "Servicios en línea"
+      },
       "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+        "en": "Incidents in progress first, then each followed service with its state.",
+        "fr": "Les incidents en cours d'abord, puis chaque service suivi avec son état.",
+        "de": "Laufende Vorfälle zuerst, dann jeder verfolgte Dienst mit seinem Zustand.",
+        "es": "Primero los incidentes en curso, luego cada servicio seguido con su estado."
       },
       "icon": "activity",
-      "action_timeout_seconds": 15
+      "action_timeout_seconds": 30,
+      "settings": [
+        {
+          "key": "devices",
+          "type": "multi_select",
+          "source": "devices",
+          "label": {
+            "en": "Services (empty: all)",
+            "fr": "Services (vide : tous)",
+            "de": "Dienste (leer: alle)",
+            "es": "Servicios (vacío: todos)"
+          },
+          "description": {
+            "en": "Services and components to show. Empty: every followed service. Only the devices added to Gladys can be chosen.",
+            "fr": "Services et composants à afficher. Vide : tous les services suivis. Seuls les appareils ajoutés à Gladys peuvent être choisis.",
+            "de": "Anzuzeigende Dienste und Komponenten. Leer: alle verfolgten Dienste. Nur die in Gladys angelegten Geräte sind wählbar.",
+            "es": "Servicios y componentes que mostrar. Vacío: todos los servicios seguidos. Solo se pueden elegir los dispositivos añadidos a Gladys."
+          },
+          "required": false
+        },
+        {
+          "key": "show_incidents",
+          "type": "boolean",
+          "label": {
+            "en": "Show the incidents in progress",
+            "fr": "Afficher les incidents en cours",
+            "de": "Laufende Vorfälle anzeigen",
+            "es": "Mostrar los incidentes en curso"
+          },
+          "required": false,
+          "default": true
+        },
+        {
+          "key": "show_refresh",
+          "type": "boolean",
+          "label": {
+            "en": "Show the Refresh button",
+            "fr": "Afficher le bouton Actualiser",
+            "de": "Schaltfläche „Aktualisieren“ anzeigen",
+            "es": "Mostrar el botón Actualizar"
+          },
+          "required": false,
+          "default": true
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,165 @@
+{
+  "page": {
+    "id": "hcvrn8qgglmq",
+    "name": "NabuCasa",
+    "url": "https://status.nabucasa.com",
+    "time_zone": "Etc/UTC",
+    "updated_at": "2026-12-23T14:09:45.342Z"
+  },
+  "components": [
+    {
+      "id": "ncmh6msdkllp",
+      "name": "Fleet",
+      "status": "operational",
+      "created_at": "2026-11-10T10:37:12.082Z",
+      "updated_at": "2026-11-10T10:37:12.082Z",
+      "position": 6,
+      "description": null,
+      "showcase": false,
+      "start_date": null,
+      "group_id": null,
+      "page_id": "hcvrn8qgglmq",
+      "group": true,
+      "only_show_if_degraded": false,
+      "components": [
+        "xdjwcdr1sq7r",
+        "smgjl56rqdnt",
+        "41j7n577wbks",
+        "pth4l34rskpr",
+        "nyksn491jfxm",
+        "mwpv9ln0zmcv",
+        "3b9cgs5fwkn0",
+        "r9l212dc78rw",
+        "4jblhd3hdql5",
+        "0nzxlj7hfsqq",
+        "r1kzjk2km65f",
+        "9t445ffh85l5",
+        "gb4bryc5z3g5",
+        "hb6xxsgv95cw",
+        "9nxvg1qvnhqj",
+        "8wrccl8gk33n",
+        "4g0vhyjx0fnb"
+      ]
+    },
+    {
+      "id": "9t445ffh85l5",
+      "name": "na-3 - Oregon, OVH - remote-access",
+      "status": "operational",
+      "created_at": "2026-11-11T00:13:14.166Z",
+      "updated_at": "2026-12-10T06:40:25.300Z",
+      "position": 13,
+      "description": null,
+      "showcase": true,
+      "start_date": "2026-11-11",
+      "group_id": "ncmh6msdkllp",
+      "page_id": "hcvrn8qgglmq",
+      "group": false,
+      "only_show_if_degraded": false
+    },
+    {
+      "id": "nhz937p7hb5v",
+      "name": "Services handlers (AWS ECS us-east-1)",
+      "status": "operational",
+      "created_at": "2025-10-21T10:11:44.680Z",
+      "updated_at": "2026-09-22T00:27:25.067Z",
+      "position": 1,
+      "description": null,
+      "showcase": true,
+      "start_date": null,
+      "group_id": "ps5944bs2k4j",
+      "page_id": "hcvrn8qgglmq",
+      "group": false,
+      "only_show_if_degraded": false
+    },
+    {
+      "id": "mhqf2z97x2j3",
+      "name": "Services handlers (AWS ECS ap-southeast-1)",
+      "status": "operational",
+      "created_at": "2025-10-21T10:12:19.595Z",
+      "updated_at": "2025-12-11T10:00:23.017Z",
+      "position": 1,
+      "description": null,
+      "showcase": true,
+      "start_date": null,
+      "group_id": "j0xgbgr9k2sg",
+      "page_id": "hcvrn8qgglmq",
+      "group": false,
+      "only_show_if_degraded": false
+    },
+    {
+      "id": "f7341zhcfg74",
+      "name": "Cloud storage (Clouflare R2)",
+      "status": "operational",
+      "created_at": "2025-10-21T12:43:51.365Z",
+      "updated_at": "2026-10-05T22:36:04.650Z",
+      "position": 1,
+      "description": null,
+      "showcase": true,
+      "start_date": null,
+      "group_id": "rrcwbzmlkjk5",
+      "page_id": "hcvrn8qgglmq",
+      "group": false,
+      "only_show_if_degraded": false
+    }
+  ],
+  "incidents": [
+    {
+      "id": "vtxt69rzfc3l",
+      "name": "Remote access (na-3)",
+      "status": "monitoring",
+      "created_at": "2026-12-09T20:34:40.669Z",
+      "updated_at": "2026-12-10T06:38:13.824Z",
+      "monitoring_at": "2026-12-10T06:38:13.803Z",
+      "resolved_at": null,
+      "impact": "minor",
+      "shortlink": "https://stspg.io/07swh1bzn0qy",
+      "started_at": "2026-12-09T20:34:40.659Z",
+      "page_id": "hcvrn8qgglmq",
+      "incident_updates": [
+        {
+          "id": "tpytt1pk9sxr",
+          "status": "monitoring",
+          "body": "The issue seems to be related to packets between some Canadian ISPs and OVH, we have put in place mitigations for this that will take effect the next time Home Assistant is started. We continue to monitor the situation.",
+          "incident_id": "vtxt69rzfc3l",
+          "created_at": "2026-12-10T06:38:13.803Z",
+          "updated_at": "2026-12-10T06:38:13.803Z",
+          "display_at": "2026-12-10T06:38:13.803Z",
+          "affected_components": [
+            {
+              "code": "9t445ffh85l5",
+              "name": "Fleet - na-3 - Oregon, OVH - remote-access",
+              "old_status": "operational",
+              "new_status": "degraded_performance"
+            }
+          ],
+          "deliver_notifications": false,
+          "custom_tweet": null,
+          "tweet_id": null
+        }
+      ],
+      "components": [
+        {
+          "id": "9t445ffh85l5",
+          "name": "na-3 - Oregon, OVH - remote-access",
+          "status": "operational",
+          "created_at": "2026-11-11T00:13:14.166Z",
+          "updated_at": "2026-12-10T06:40:25.300Z",
+          "position": 13,
+          "description": null,
+          "showcase": true,
+          "start_date": "2026-11-11",
+          "group_id": "ncmh6msdkllp",
+          "page_id": "hcvrn8qgglmq",
+          "group": false,
+          "only_show_if_degraded": false
+        }
+      ],
+      "reminder_intervals": null
+    }
+  ],
+  "scheduled_maintenances": [],
+  "status": {
+    "indicator": "none",
+    "description": "All Systems Operational"
+  }
+}

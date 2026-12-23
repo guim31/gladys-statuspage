@@ -1,0 +1,96 @@
+{
+  "page": {
+    "id": "01KK2QB40MG2D5J5K7B7PVS0A6",
+    "name": "Notion",
+    "url": "https://www.notion-status.com/",
+    "updated_at": "2026-12-22T14:45:28Z"
+  },
+  "status": {
+    "description": "Partial System Degradation",
+    "indicator": "minor"
+  },
+  "components": [
+    {
+      "id": "01KK2QB40MF1A0T2SKSE02084R",
+      "name": "Login and user accounts",
+      "status": "operational",
+      "created_at": "2026-03-06T23:22:22Z",
+      "updated_at": "2026-06-12T21:48:59Z",
+      "position": 0,
+      "description": "User authentication and management",
+      "page_id": "01KK2QB40MG2D5J5K7B7PVS0A6"
+    },
+    {
+      "id": "01KK2QB40MYBG2ZDZHE55VWQTV",
+      "name": "View and edit content",
+      "status": "operational",
+      "created_at": "2026-03-06T23:22:22Z",
+      "updated_at": "2026-06-12T21:48:59Z",
+      "position": 1,
+      "description": "View and editing pages, including pages in databases",
+      "page_id": "01KK2QB40MG2D5J5K7B7PVS0A6"
+    },
+    {
+      "id": "01KK2QB40M2QP6N862GCJS77YE",
+      "name": "Databases",
+      "status": "operational",
+      "created_at": "2026-03-06T23:22:22Z",
+      "updated_at": "2026-06-12T21:48:59Z",
+      "position": 2,
+      "description": "Collections of pages with typed properties, plus views, forms, and automations to organize, collect, and act on them",
+      "page_id": "01KK2QB40MG2D5J5K7B7PVS0A6"
+    },
+    {
+      "id": "01KK2QB40MKK284NY745VZVFTQ",
+      "name": "Search",
+      "status": "operational",
+      "created_at": "2026-03-06T23:22:22Z",
+      "updated_at": "2026-06-12T21:49:00Z",
+      "position": 3,
+      "description": "Workspace search that finds matching pages and database entries",
+      "page_id": "01KK2QB40MG2D5J5K7B7PVS0A6"
+    },
+    {
+      "id": "01KK2QB40M6SC2S63V7TJ4XAND",
+      "name": "Notifications",
+      "status": "operational",
+      "created_at": "2026-03-06T23:22:22Z",
+      "updated_at": "2026-06-12T21:49:00Z",
+      "position": 4,
+      "description": "Notifications for mentions, comments, assignments, reminders, and follow/updates across pages and databases (delivered in-app and, where enabled, via email/push)",
+      "page_id": "01KK2QB40MG2D5J5K7B7PVS0A6"
+    },
+    {
+      "id": "01KK2QB40MDY87965Q0JSNFY1X",
+      "name": "Notion Agent",
+      "status": "operational",
+      "created_at": "2026-03-06T23:22:22Z",
+      "updated_at": "2026-06-12T21:49:00Z",
+      "position": 5,
+      "description": "Chat to find answers, generate content, and manage your workspace",
+      "page_id": "01KK2QB40MG2D5J5K7B7PVS0A6"
+    }
+  ],
+  "incidents": [
+    {
+      "id": "01MAF3DTC174BTC2E61VH781YN",
+      "name": "Confluence imports into Notion not working",
+      "status": "investigating",
+      "created_at": "2026-12-22T14:45:28Z",
+      "updated_at": "2026-12-22T14:45:28Z",
+      "impact": "minor",
+      "page_id": "01KK2QB40MG2D5J5K7B7PVS0A6",
+      "incident_updates": [
+        {
+          "id": "01MAF3DTD3KMPR637A73VEV7TK",
+          "body": "We’re investigating an issue where Confluence imports into Notion may fail or not complete. Our team is working to identify the cause and restore imports as soon as possible.",
+          "created_at": "2026-12-22T14:45:28Z",
+          "display_at": "2026-12-22T14:45:28Z",
+          "incident_id": "01MAF3DTC174BTC2E61VH781YN",
+          "status": "investigating",
+          "updated_at": "2026-12-22T14:45:28Z"
+        }
+      ]
+    }
+  ]
+}

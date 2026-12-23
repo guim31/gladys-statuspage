@@ -1,61 +1,146 @@
-# Demo Devices Template
+# Statuspage
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Many online services publish their state on a page made with
+[Atlassian Statuspage](https://www.atlassian.com/software/statuspage): GitHub,
+Cloudflare, Discord, OpenAI, Dropbox, Reddit, Nabu Casa (Home Assistant
+Cloud), Ring, SmartThings… This integration brings these pages into Gladys:
+each followed service becomes a device with its alert level, its incidents in
+progress and its maintenance, scenes react when an incident starts or ends, and
+a dashboard widget shows everything at a glance.
 
-## What you get
+It reads the public API of the pages (`/api/v2/summary.json`): no account, no
+key. Pages of incident.io that serve the same format work too.
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+Tested against the real pages of GitHub, Cloudflare, Discord, OpenAI, Notion,
+Supabase, Nabu Casa, Scaleway and more on 23/12/2026: all operational,
+incidents in progress, maintenances, components degraded, a page that is not a
+Statuspage, an address without page. Feedback welcome on
+[the issues](https://github.com/guim31/gladys-statuspage/issues).
 
-## Configuration
+## What you need
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+- Gladys Assistant 5.1.0 or later.
+- Internet access from Gladys.
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+## Getting started
 
-## Actions
+### 1. Add the services to follow
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+In Gladys, **Integrations → Statuspage → Discover**: the known services are
+already listed (Atlassian, Box, Claude, Cloudflare, DigitalOcean, Discord,
+Docker, Dropbox, ecobee, Epic Games, Figma, GitHub, Jira, Linear, Nabu Casa,
+Netlify, Notion, npm, OpenAI, Reddit, Ring, Scaleway, Sentry, SmartThings,
+Supabase, Tailscale, Twilio, Ubiquiti, Vercel). Add the ones you care about:
+only the added services are read.
 
-## Scenes
+### 2. Other pages (optional)
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+In **Configuration**, **Other status pages**: the addresses of other pages made
+with Statuspage, separated by commas, for example
+`https://status.example.com`. A URL copied from the browser works too. Each
+page is checked (it must answer the Statuspage API v2), then proposed in the
+Discover tab with its name. A page that does not answer, or that is not a
+Statuspage, is shown under the integration name.
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+### 3. Components (optional)
+
+A status page lists components ("Actions" and "Git Operations" on GitHub,
+"WARP" on Cloudflare). In **Components to follow**, type their names as on the
+page, separated by commas: each one found on a followed page is proposed in
+the Discover tab as a device of its own, named "GitHub · Actions". Case and
+accents do not count. The components of a known service appear once the
+service is added.
+
+### 4. Options
+
+- **Refresh interval**: 5, 10, 15 or 30 minutes. One request per followed page
+  each time.
+- **Language of the names**: the language of the feature names (set when a
+  device is added), of the states and of the scene results. French by default.
+
+**Test the pages** reads every followed page at once and tells how many
+answered, the incidents and the maintenances in progress, or what failed.
+
+## The devices
+
+A service has five features:
+
+| Feature                     | Value                                                                                                     |
+| --------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Alert level**             | 0 to 3: the status indicator of the page (none, minor, major, critical). Gladys shows "No risk" to "High" |
+| **Status**                  | the same in words: Operational, Minor outage, Major outage, Critical outage, Under maintenance            |
+| **Incidents in progress**   | the unresolved incidents                                                                                  |
+| **Current incident**        | the title of the newest one, "No incident" when there is none                                             |
+| **Maintenance in progress** | yes while a maintenance is running                                                                        |
+
+A component has three: **Alert level** (0 operational, 1 degraded
+performance, 2 partial outage, 3 major outage), **Status** and **Maintenance
+in progress**.
+
+The devices show "unreachable" while their page does not answer, and a
+component removed from its page too.
 
 ## Dashboard
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+The **Online services** widget shows three tiles (services affected, incidents
+in progress, maintenances), then the incidents (title, service) and each
+followed service, the most affected first. In its settings, choose services or
+components (empty: every followed service), and hide the incidents or the
+**Refresh** button, which reads the pages again.
+
+## Scenes
+
+### Triggers
+
+- **An incident starts**: a followed service declares a new incident. Filters:
+  the services, the impact (no impact, minor, major, critical). Variables: the
+  service, the incident title, its impact, the link to the incident.
+- **An incident ends**: an incident is resolved. Filter: the services.
+  Variables: the service, the title, the duration in minutes.
+
+The incidents already open when a page is read for the first time are not
+announced. A restart of Gladys or of the integration loses nothing: what
+started or ended meanwhile is announced once.
+
+### Actions
+
+- **State of a service**: for a service or a component, the alert level, the
+  status, the incidents in progress and their titles, the maintenance, and a
+  sentence such as "GitHub: Minor outage. Incidents in progress: Actions
+  delayed.".
+- **Summary of the services**: for every followed service, or the ones chosen,
+  how many are affected and which ones, the incidents in progress, the
+  maintenances, and a sentence for a message.
+
+### Scene ideas
+
+- When an incident starts on Nabu Casa, send a message: "Remote access may not
+  work: {{title}}".
+- Every morning, read the summary of the services and send its sentence.
+- A condition "alert level of GitHub ≥ 2" before running a scene that depends
+  on it.
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- **"Address not understood"**: the address is not a web address. Type it as
+  `https://status.example.com`.
+- **"Not a Statuspage page (API v2)"**: the page is made with another tool
+  (Better Stack, Instatus, status.io…). Only Statuspage and its format are
+  read.
+- **"No status page at this address"**: the page answers 404 at
+  `/api/v2/summary.json`. Check the address on the service website.
+- **"No page answers"**: Gladys cannot reach the internet.
+- A component is not proposed: check its name on the page, and that the
+  service is added (or its address typed in the configuration).
+
+## Limits
+
+- Five minutes at the most often: a status page changes when its team writes an
+  update, often later than the outage itself.
+- The state is the one the service declares: an outage it has not acknowledged
+  yet is not seen.
+- The public API of Statuspage has no key and no documented quota; the
+  integration reads each followed page once per interval, with a clear
+  User-Agent.
+- An incident shows its title in the language of the page (often English).
+- Not affiliated with Atlassian or with the services listed.
